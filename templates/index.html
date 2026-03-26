@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoScan AI — Vehicle Damage Detection & Cost Estimation</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a class="nav-logo" href="#"><span>AUTO</span>SCAN AI</a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      {% if current_user %}
+      <li><a href="/profile">Profile</a></li>
+      <li><a href="/logout" class="nav-cta">Logout</a></li>
+      {% else %}
+      <li><a href="/login">Login</a></li>
+      <li><a href="/signup" class="nav-cta">Sign Up</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">
+        <div class="badge-dot"></div>
+        AI-Powered Damage Analysis
+      </div>
+      <h1>
+        DETECT<br />
+        <em>DAMAGE.</em><br />
+        ESTIMATE<br />
+        INSTANTLY.
+      </h1>
+      <p class="hero-sub">
+        Upload any vehicle image and receive instant AI-powered damage detection with detailed repair cost estimations —
+        accurate to within 95%.
+      </p>
+      <div class="hero-actions">
+        <a href="#upload" class="btn-primary">⚡ Analyze Now</a>
+        <a href="#how" class="btn-secondary">▶ See Demo</a>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-num">98<span>%</span></div>
+        <div class="stat-label">Detection Accuracy</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">2<span>s</span></div>
+        <div class="stat-label">Avg. Scan Time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">50<span>K+</span></div>
+        <div class="stat-label">Vehicles Analyzed</div>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- UPLOAD -->
+  <div id="upload" class="section">
+    <div class="section-tag">Step 01</div>
+    <h2 class="section-title">UPLOAD YOUR VEHICLE</h2>
+    <p class="section-desc">Drop any photo of the damaged vehicle — our AI handles the rest. Works with photos from any
+      angle or lighting condition.</p>
+
+    <!-- Upload Zone (connected to backend) -->
+    <div class="upload-area" id="uploadContainer">
+      <div class="upload-icon" id="uploadIconWrap">📷</div>
+      <div class="upload-title" id="uploadTitle">DRAG &amp; DROP YOUR IMAGE</div>
+      <div class="upload-sub" id="uploadSub">or click to browse from your device</div>
+      <div class="upload-formats">
+        <span class="format-tag">.JPG</span>
+        <span class="format-tag">.PNG</span>
+        <span class="format-tag">.WEBP</span>
+        <span class="format-tag">.HEIC</span>
+        <span class="format-tag">MAX 20MB</span>
+      </div>
+      <input type="file" id="fileInput" class="file-input-hidden" accept="image/*">
+      <img id="previewImage" class="preview-image-hidden" alt="Car Preview">
+    </div>
+
+    <div style="text-align:center; margin-top: 24px;">
+      <button id="analyzeBtn" class="btn-primary" disabled style="opacity:0.5; cursor:not-allowed;">
+        ⚡ Analyze Damage
+      </button>
+    </div>
+
+    <div class="pipeline">
+      <div class="pipeline-step">
+        <div class="step-num">01 — UPLOAD</div>
+        <span class="step-icon">🖼️</span>
+        <div class="step-title">Image Ingestion</div>
+        <div class="step-desc">Securely upload vehicle photos. Supports multiple angles for comprehensive analysis.
+        </div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-num">02 — DETECT</div>
+        <span class="step-icon">🔍</span>
+        <div class="step-title">Damage Detection</div>
+        <div class="step-desc">Our AI model identifies and segments all damage regions with bounding boxes.</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-num">03 — CLASSIFY</div>
+        <span class="step-icon">🏷️</span>
+        <div class="step-title">Severity Scoring</div>
+        <div class="step-desc">Each damage type is classified as Minor, Moderate, Severe, or Critical with confidence
+          scores.</div>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-num">04 — ESTIMATE</div>
+        <span class="step-icon">💰</span>
+        <div class="step-title">Cost Estimation</div>
+        <div class="step-desc">Region-specific labor and parts pricing generates accurate repair cost ranges.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS SECTION (hidden until analysis) -->
+  <div id="resultsContainer" class="section results-hidden" style="padding-top:0">
+    <div class="section-tag">Analysis Report</div>
+    <h2 class="section-title">AI DAMAGE REPORT</h2>
+
+    <div class="estimation-panel">
+      <div class="panel-header">
+        <div class="panel-dot dot-red"></div>
+        <div class="panel-dot dot-yellow"></div>
+        <div class="panel-dot dot-green"></div>
+        <div class="panel-title" id="reportFilename">autoscan_report.pdf</div>
+        <button id="downloadPdfBtn"
+          style="margin-left: auto; background: var(--primary); color: #000; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; transition: opacity 0.2s;">Download
+          PDF</button>
+      </div>
+      <div class="panel-body">
+        <div>
+          <!-- Uploaded Image (Visible in Report & PDF) -->
+          <img id="reportImage"
+            style="width:100%; max-height:220px; object-fit:cover; border-radius:8px; margin-bottom:24px; display:none; border:1px solid rgba(255,255,255,0.1);"
+            alt="Vehicle Image" />
+
+          <!-- Vehicle Details -->
+          <div class="report-section-title">Vehicle Details</div>
+          <div id="vehicleInfo" class="vehicle-info-grid"></div>
+
+          <!-- Detected Damage -->
+          <div class="report-section-title" style="margin-top:24px;">Detected Damage</div>
+          <div id="damageList" class="damage-list"></div>
+
+          <div class="confidence-bar-wrap">
+            <div class="conf-label">
+              <span>Model Confidence</span>
+              <span class="conf-val" id="confidenceVal">—</span>
+            </div>
+            <div class="conf-bar">
+              <div class="conf-fill" id="confidenceFill" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <!-- Summary -->
+          <div class="report-section-title">Summary</div>
+          <p id="summaryText" style="color:var(--muted); font-size:14px; margin-bottom:24px; line-height:1.7;"></p>
+
+          <!-- Cost Breakdown -->
+          <div class="report-section-title">Cost Breakdown</div>
+          <div class="cost-breakdown" id="costBreakdown"></div>
+
+          <div class="total-row" style="margin-top:16px;">
+            <span class="total-label">Total Estimate</span>
+            <span class="total-val" id="totalCost">—</span>
+          </div>
+
+          <!-- Recommendations -->
+          <div class="report-section-title" style="margin-top:24px;">Recommendations</div>
+          <div id="recommendationsList" style="color:var(--muted); font-size:14px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:32px;">
+      <button id="downloadPdfBtnBottom" class="btn-primary" style="padding:12px 24px; font-size:16px;">
+        ⬇ Download Full PDF Report
+      </button>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <div id="features" class="section" style="padding-top:0">
+    <div class="section-tag">Capabilities</div>
+    <h2 class="section-title">WHAT AUTOSCAN DETECTS</h2>
+    <p class="section-desc">Trained on 2M+ annotated vehicle images across 40+ damage categories.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feat-icon">🚗</div>
+        <div class="feat-title">Panel Dents &amp; Deformations</div>
+        <div class="feat-desc">Identify surface dents, creases, and structural deformations across all body panels with
+          millimeter precision.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🔩</div>
+        <div class="feat-title">Scratch &amp; Scuff Analysis</div>
+        <div class="feat-desc">Differentiate between paint scratches, primer damage, and metal exposure to determine
+          re-spray vs. full repair needs.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">💡</div>
+        <div class="feat-title">Headlight &amp; Glass Damage</div>
+        <div class="feat-desc">Detect cracked lenses, shattered windshields, and damaged mirrors with replacement cost
+          included.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🔧</div>
+        <div class="feat-title">Bumper &amp; Fender Damage</div>
+        <div class="feat-desc">Assess cracked bumpers, misaligned fenders, and impact zones to estimate part replacement
+          vs. repair.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🎨</div>
+        <div class="feat-title">Paint &amp; Rust Detection</div>
+        <div class="feat-desc">Spot oxidation, rust spread, and paint peeling early to prevent structural deterioration
+          and higher costs.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">📊</div>
+        <div class="feat-title">Full PDF Report Export</div>
+        <div class="feat-desc">Generate insurance-grade PDF reports with annotated images, severity scores, and itemized
+          cost breakdowns.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAMAGE TYPES -->
+  <div class="section" style="padding-top:0">
+    <div class="section-tag">Damage Catalog</div>
+    <h2 class="section-title">SEVERITY CLASSIFICATION</h2>
+    <p class="section-desc">Every detected issue is assigned a severity level with corresponding repair cost estimates.
+    </p>
+
+    <div class="damage-grid">
+      <div class="damage-card">
+        <div class="damage-icon-wrap sev-low">🟢</div>
+        <div class="damage-content">
+          <div class="damage-name">Minor Surface Scratches</div>
+          <div class="damage-desc">Light paint scratches that don't reach primer. Buffing and touch-up paint only.</div>
+          <div class="damage-cost">₹ 1,500 – 4,000</div>
+        </div>
+      </div>
+      <div class="damage-card">
+        <div class="damage-icon-wrap sev-medium">🟡</div>
+        <div class="damage-content">
+          <div class="damage-name">Moderate Panel Dents</div>
+          <div class="damage-desc">Dents with paint damage requiring panel filling and re-spray of affected area.</div>
+          <div class="damage-cost">₹ 5,000 – 18,000</div>
+        </div>
+      </div>
+      <div class="damage-card">
+        <div class="damage-icon-wrap sev-high">🟠</div>
+        <div class="damage-content">
+          <div class="damage-name">Severe Bumper Cracks</div>
+          <div class="damage-desc">Structural bumper damage requiring complete replacement and sensor recalibration.
+          </div>
+          <div class="damage-cost">₹ 12,000 – 35,000</div>
+        </div>
+      </div>
+      <div class="damage-card">
+        <div class="damage-icon-wrap sev-critical">🔴</div>
+        <div class="damage-content">
+          <div class="damage-name">Critical Frame Damage</div>
+          <div class="damage-desc">Chassis deformation or structural damage requiring frame straightening or
+            replacement.</div>
+          <div class="damage-cost">₹ 40,000 – 1,50,000+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div id="how" class="section" style="padding-top:0">
+    <div class="section-tag">Process</div>
+    <h2 class="section-title">HOW IT WORKS</h2>
+    <p class="section-desc">From photo to full damage report in under 10 seconds.</p>
+
+    <div class="how-wrap">
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="how-num">01</div>
+          <div>
+            <div class="how-text-title">Upload Vehicle Photo</div>
+            <div class="how-text-desc">Upload a clear image of the damaged vehicle. Multiple photos improve accuracy. No
+              special equipment needed.</div>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">02</div>
+          <div>
+            <div class="how-text-title">AI Damage Detection</div>
+            <div class="how-text-desc">Our Gemini Vision model scans the image, identifying every damage region with
+              precise severity classification.</div>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">03</div>
+          <div>
+            <div class="how-text-title">Severity Classification</div>
+            <div class="how-text-desc">Each detected zone is scored for severity — Minor, Moderate, Severe, or Critical
+              — with confidence percentages.</div>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="how-num">04</div>
+          <div>
+            <div class="how-text-title">Receive Full Cost Report</div>
+            <div class="how-text-desc">Get an itemized report with annotated images, severity breakdown, and total
+              repair cost estimate in INR &amp; USD.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="how-visual">
+        <video class="demo-embed-video" controls preload="metadata" poster="">
+          <source src="{{ url_for('static', filename='demo.mp4') }}" type="video/mp4">
+          Your browser does not support HTML5 video.
+        </video>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="section" style="padding-top:0">
+    <div class="section-tag">Reviews</div>
+    <h2 class="section-title">TRUSTED BY PROFESSIONALS</h2>
+    <p class="section-desc">Used by insurance companies, workshops, and fleet managers across India.</p>
+
+    <div class="testimonials">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-quote">"AutoScan cut our claim processing time from 3 days to 20 minutes. The accuracy is
+          impressive — our adjusters cross-checked 200 reports and found a &lt;3% variance."</div>
+        <div class="testi-author">
+          <div class="author-avatar av1">RK</div>
+          <div>
+            <div class="author-name">Rahul Kapoor</div>
+            <div class="author-role">Claims Head, HDFC Ergo</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-quote">"We integrated the API into our workshop management system. Customers now get instant
+          quotes before their car even enters the service bay."</div>
+        <div class="testi-author">
+          <div class="author-avatar av2">SM</div>
+          <div>
+            <div class="author-name">Sunita Mehta</div>
+            <div class="author-role">Owner, SpeedFix Auto Workshop</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★☆</div>
+        <div class="testi-quote">"Managing a fleet of 120 vehicles is now effortless. Monthly damage scans keep our
+          maintenance budget predictable and our vehicles in top condition."</div>
+        <div class="testi-author">
+          <div class="author-avatar av3">AT</div>
+          <div>
+            <div class="author-name">Arjun Thomas</div>
+            <div class="author-role">Fleet Manager, LogiMove India</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICING -->
+  <div id="pricing" class="section" style="padding-top:0">
+    <div class="section-tag">Plans</div>
+    <h2 class="section-title">SIMPLE PRICING</h2>
+    <p class="section-desc">No hidden fees. Start free and scale as you grow.</p>
+
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price"><span>₹</span>0</div>
+        <div class="plan-cycle">Free forever</div>
+        <div class="plan-divider"></div>
+        <div class="plan-features">
+          <div class="plan-feature"><span class="feat-check">✓</span> 5 scans/month</div>
+          <div class="plan-feature"><span class="feat-check">✓</span> Basic damage detection</div>
+          <div class="plan-feature"><span class="feat-check">✓</span> Cost estimation report</div>
+          <div class="plan-feature"><span class="feat-x">✗</span> PDF export</div>
+          <div class="plan-feature"><span class="feat-x">✗</span> API access</div>
+          <div class="plan-feature"><span class="feat-x">✗</span> Priority processing</div>
+        </div>
+        <a href="#upload" class="btn-secondary" style="width:100%;justify-content:center">Get Started Free</a>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="featured-badge">MOST POPULAR</div>
+        <div class="plan-name">Professional</div>
+        <div class="plan-price" style="font-size:30px">Budget Friendly</div>
+        <div class="plan-cycle">per month, billed annually</div>
+        <div class="plan-divider"></div>
+        <div class="plan-features">
+          <div class="plan-feature"><span class="feat-check">✓</span> 500 scans/month</div>
+          <div class="plan-feature"><span class="feat-check">✓</span> Advanced AI detection</div>
+          <div class="plan-feature"><span class="feat-check">✓</span> Full cost breakdown</div>
+          <div class="plan-feature"><span class="feat-check">✓</span> PDF report export</div>
+          <div class="plan-feature"><span class="feat-check">✓</span> REST API access</div>
+          <div class="plan-feature"><span class="feat-x">✗</span> Custom pricing DB</div>
+        </div>
+        <a href="/transaction?plan=professional" class="btn-primary" style="width:100%;justify-content:center">Start
+          14-Day Trial</a>
+      </div>
+
+      <div class="pricing-card">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price" style="font-size:30px">Professional</div>
+        <div class="plan-cycle">contact for pricing</div>
+        <div class="plan-divider"></div>
+        <div class="plan-features">
+          <div class="plan-feature"><span class="feat-check">✓</span> Unlimited scans</div>
+          <div class="plan-feature"><span class="feat-check">✓</span> White-label dashboard</div>
+          <div class="plan-feature"><span class="feat-check">✓</span> Custom pricing database</div>
+          <div class="plan-feature"><span class="feat-check">✓</span> SLA guarantee</div>
+          <div class="plan-feature"><span class="feat-check">✓</span> Dedicated support</div>
+          <div class="plan-feature"><span class="feat-check">✓</span> On-premise deployment</div>
+        </div>
+        <a href="/transaction?plan=enterprise" class="btn-secondary" style="width:100%;justify-content:center">Upgrade
+          to Enterprise</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA BANNER -->
+  <div id="contact" class="cta-banner">
+    <h2>READY TO SCAN YOUR VEHICLE?</h2>
+    <p>Join thousands of workshops, insurers, and fleet managers using AutoScan AI to cut assessment time and boost
+      accuracy.</p>
+    <div class="cta-actions">
+      <a href="#upload" class="btn-primary">⚡ Start Free Scan</a>
+      <a href="#how" class="btn-secondary">📞 Learn More</a>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="nav-logo" href="#"><span>AUTO</span>SCAN AI</a>
+        <p>AI-powered vehicle damage detection and repair cost estimation for the modern automotive industry.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#upload">Analyze</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#how">How It Works</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Data Processing</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 AutoScan AI. All rights reserved.</span>
+      <div class="footer-socials">
+        <a href="#" class="social-btn">𝕏</a>
+        <a href="#" class="social-btn">in</a>
+        <a href="#" class="social-btn">gh</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="scan-animation" style="width:140px; height:140px;">
+      <div class="scan-ring"></div>
+      <div class="scan-ring"></div>
+      <div class="scan-ring"></div>
+      <div class="scan-center" style="width:54px; height:54px; font-size:26px;">🚗</div>
+      <div class="scan-line"></div>
+    </div>
+    <p class="loading-text">Analyzing your vehicle with AI...</p>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
